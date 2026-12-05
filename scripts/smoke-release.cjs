@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const base = new URL(process.argv[2] || "http://localhost:3001").origin;
 // Public address the deployment is configured with (custom domain by default).
-const expectedSite = process.env.EXPECTED_SITE_URL || "https://wookaesport.fr";
+const expectedSite = process.env.EXPECTED_SITE_URL || "https://www.wookaesport.fr";
 const salesOpen = process.argv.includes("--sales-open");
 let checks = 0;
 async function request(path, status = 200) {

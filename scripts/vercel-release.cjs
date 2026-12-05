@@ -5,6 +5,7 @@ const migrationName = "20260930120000_checkout_attempts_and_fulfillment";
 // Public production addresses. The Vercel address stays accepted while the
 // custom domain is being connected, so publication never stops in between.
 const PRODUCTION_SITE_URLS = [
+  "https://www.wookaesport.fr",
   "https://wookaesport.fr",
   "https://wooka-shop.vercel.app",
 ];

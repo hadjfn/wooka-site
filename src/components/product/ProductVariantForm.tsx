@@ -153,9 +153,17 @@ export function ProductVariantForm({ product }: { product: ProductDetailDTO }) {
       </p>
 
       {isCollectorJerseySlug(product.slug) && (
-        <p className="text-primary text-sm font-semibold">
-          {tp("freeFlocking")}
-        </p>
+        <>
+          <p className="text-primary text-sm font-semibold">
+            {tp("freeFlocking")}
+          </p>
+          <p className="-mt-3 flex items-start gap-2 text-sm leading-5 text-neutral-600">
+            <span aria-hidden="true" className="mt-px text-xs">
+              ⓘ
+            </span>
+            {tp("sponsorLogoNotice")}
+          </p>
+        </>
       )}
 
       {colors.length > 1 && (

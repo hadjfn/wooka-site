@@ -20,7 +20,7 @@ const SPONSORS = [
     className: "h-[35px] min-[750px]:h-[50px]",
   },
   {
-    name: "Syllo Gear",
+    name: "Sylical Gear",
     src: "/media/sponsor-fulllogo.png",
     width: 3227,
     height: 1122,

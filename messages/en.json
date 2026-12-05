@@ -593,6 +593,7 @@
   },
   "Personalization": {
     "freeFlocking": "Free personalization",
+    "sponsorLogoNotice": "For technical reasons, the Sylical Gear logo will not appear on the jersey.",
     "visualDisclaimer": "Personalization preview is indicative and non-contractual. The final size and placement may vary slightly.",
     "viewLabel": "Jersey view",
     "photosTab": "Jersey photos",

@@ -16,7 +16,7 @@ export function JerseyGallery({
 }) {
   const t = useTranslations("Personalization");
   // A product page must first show the jersey itself. Personalisation remains
-  // available through the explicit "Aperçu du flocage" tab, without taking
+  // available through the explicit "Flocage et aperçu" tab, without taking
   // over the first view or the visitor's reading flow.
   const [preview, setPreview] = useState(false);
   const { name, setName, number, setNumber } = useFlocking();

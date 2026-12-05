@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: wooka-shop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wooka
+      POSTGRES_PASSWORD: wooka_dev_password
+      POSTGRES_DB: wooka_shop
+    ports:
+      # Port hôte 5433 pour éviter tout conflit avec une instance
+      # PostgreSQL déjà installée localement sur le port 5432 par défaut.
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - wooka_shop_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wooka -d wooka_shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  wooka_shop_postgres_data:

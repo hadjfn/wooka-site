@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens — Wooka Esport
+ * Reproduits fidèlement depuis config/settings_data.json du thème Shopify
+ * de référence (scheme-1 / scheme-2). Ne pas modifier sans validation design.
+ */
+:root {
+  --color-primary: #a42325;
+  --color-primary-hover: #780406;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f1f1f1;
+  --color-foreground: #000000;
+  --color-border: #e6e6e6;
+
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-barlow);
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-surface: var(--color-surface);
+  --color-surface-alt: var(--color-surface-alt);
+  --color-foreground: var(--color-foreground);
+  --color-border: var(--color-border);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+
+  /*
+   * Design système Wooka : angles nets, pas d'arrondis.
+   * On force le radius par défaut de Tailwind à 0 pour toutes les
+   * utilities (boutons, inputs, popovers, cards).
+   */
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-body), sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading), sans-serif;
+}
+
+/*
+ * Bandeaux défilants (sponsors, marquee texte). Contenu dupliqué en amont
+ * (voir composants) pour boucler sans à-coup via -50%. Toujours pilotable
+ * (pause) côté composant — cf. règle WCAG 2.2.2 dans docs/ux/00-overview.md.
+ */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 24s linear infinite;
+}
+
+/* Four identical sponsor groups: move by exactly one group, as in Shopify. */
+@keyframes sponsors {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+.animate-sponsors {
+  animation: sponsors 42s linear infinite;
+}
+@media (max-width: 749px) {
+  .animate-sponsors {
+    animation-duration: 36s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-sponsors {
+    animation: none;
+  }
+}
+
+/* Editorial hierarchy shared by the shop and club. */
+.club-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+html {
+  scroll-padding-top: 110px;
+}
+.animate-marquee {
+  animation-duration: 160s;
+}
+@media (max-width: 749px) {
+  .animate-marquee {
+    animation-duration: 120s;
+  }
+}
+
+/* Shared home rhythm and gentle motion, scoped to editorial components. */
+.home-container { width: 100%; max-width: 1280px; margin-inline: auto; }
+.home-section { padding: clamp(56px, 7vw, 112px) 6%; }
+.home-title { font-size: clamp(36px, 4.4vw, 62px); font-weight: 700; line-height: 1.02; letter-spacing: -.025em; text-transform: uppercase; }
+.home-eyebrow { font-size: 10px; line-height: 1.5; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: #960a13; }
+.home-button { display: inline-flex; min-height: 52px; align-items: center; justify-content: center; gap: 30px; background: #960a13; border: 1px solid #960a13; padding: 15px 28px; color: white; font-family: var(--font-heading), sans-serif; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; transition: background .25s, color .25s, transform .25s; }
+.home-button:hover { background: #730911; transform: translateY(-2px); }
+.home-button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.home-button-outline { color: #960a13; background: transparent; }
+.home-button-outline:hover { color: white; }
+.hero-button { border-color: #fff; background: #fff; color: #271214; }
+.hero-button:hover { background: #960a13; color: white; border-color: #960a13; }
+.hero-shade { background: linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.08) 80%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 45%); }
+.hero-video { object-position: 60% center; }
+.sponsor-window { mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent); }
+.sponsor-logo { width: 140px; height: 54px; margin-inline: 58px; }
+.sponsor-logo:last-child { width: 100px; margin-inline: 78px; }
+.home-reveal.reveal-ready { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s ease; }
+.home-reveal.reveal-visible { opacity: 1; transform: none; }
+@media (max-width: 749px) {
+ .sponsor-logo { width: 100px; height: 40px; margin-inline: 32px; }
+ .sponsor-logo:last-child { width: 76px; margin-inline: 44px; }
+ .hero-video { object-position: 58% center; }
+ .hero-shade { background: linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,.05) 80%); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .home-reveal.reveal-ready { opacity: 1; transform: none; transition: none; }
+ .home-button, .home-section *, .home-hero *, .gallery-choice { transition: none !important; }
+ .home-button:hover { transform: none; }
+}
+.home-reveal:focus-within { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sponsor-window { mask-image: none; }
+  .animate-sponsors { width: 100%; }
+  .sponsor-group { width: 100%; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 12px; }
+  .sponsor-group:not(:first-child) { display: none; }
+  .sponsor-logo, .sponsor-logo:last-child { margin-inline: 0; }
+  .home-experience *, .home-experience *::before, .home-experience *::after { transition: none !important; }
+}
+
+.legend-window { mask-image: linear-gradient(90deg, transparent, black 6%, black 88%, transparent 97%); }
+/* Two-level typographic composition rather than a repeated line of capitals. */
+.legend-phrase { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; white-space: nowrap; }
+.legend-intro { font-family: var(--font-body), sans-serif; font-size: 10px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; color: #746969; }
+/* Keep descenders inside the marquee's clipped window at every font size. */
+.legend-word { font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 6vw, 78px); font-weight: 400; font-style: italic; line-height: 1.08; letter-spacing: -.05em; color: #960a13; padding-right: .1em; padding-bottom: .18em; }
+.legend-word-bold { font-family: var(--font-heading), sans-serif; font-weight: 600; font-style: normal; letter-spacing: -.02em; color: #251d1e; }
+@media (prefers-reduced-motion: reduce) {
+  .legend-track { width: 100%; }
+  .legend-window { mask-image: none; }
+  .legend-group { width: 100%; flex-wrap: wrap; justify-content: center; gap: 32px; padding: 0 20px; }
+  .legend-phrase { align-items: center; white-space: normal; text-align: center; }
+  .legend-group:not(:first-child), .legend-control { display: none; }
+}

@@ -1,0 +1,137 @@
+import { isLocalDevMode, missingTestConfig } from "@/lib/dev-mode";
+import { shippingConfig } from "./shipping";
+import { productionPaymentReady } from "@/lib/production-config";
+/** Public seller details only. Never place payment/API secrets in this configuration. */
+export const LEGAL_VERSION = "2026-09-17";
+
+/** Values that are useful during drafting must never be able to unlock checkout. */
+function isCompletedDetail(value: string): boolean {
+  const normalized = value
+    .trim()
+    .toLocaleLowerCase("fr-FR")
+    .replaceAll(/[’']/g, "'");
+  return (
+    normalized.length >= 2 &&
+    ![
+      "-",
+      "...",
+      "a renseigner",
+      "à renseigner",
+      "a compléter",
+      "à compléter",
+      "a definir",
+      "à définir",
+      "n/a",
+      "na",
+      "none",
+      "unknown",
+      "todo",
+      "test",
+    ].includes(normalized)
+  );
+}
+
+function isPublicUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (
+      ["https:", "http:"].includes(url.protocol) &&
+      Boolean(url.hostname) &&
+      !["localhost", "127.0.0.1", "::1"].includes(url.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+function isEmail(value: string): boolean {
+  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value);
+}
+
+function isPhone(value: string): boolean {
+  return value.replaceAll(/\D/g, "").length >= 8;
+}
+
+export function legalConfig() {
+  const e = process.env;
+  return {
+    name: e.LEGAL_SELLER_NAME?.trim() || "",
+    form: e.LEGAL_SELLER_FORM?.trim() || "",
+    registration: e.LEGAL_REGISTRATION?.trim() || "",
+    capital: e.LEGAL_CAPITAL?.trim() || "",
+    address: e.LEGAL_ADDRESS?.trim() || "",
+    director: e.LEGAL_PUBLICATION_DIRECTOR?.trim() || "",
+    tax: e.LEGAL_TAX_NOTICE?.trim() || "",
+    email: e.LEGAL_CONTACT_EMAIL?.trim() || "wookaesport@gmail.com",
+    phone: e.LEGAL_CONTACT_PHONE?.trim() || "+33 7 82 89 83 20",
+    returns: e.LEGAL_RETURN_ADDRESS?.trim() || "",
+    returnCosts: e.LEGAL_RETURN_COSTS?.trim() || "",
+    delivery: e.LEGAL_DELIVERY_POLICY?.trim() || "",
+    mediator: e.LEGAL_MEDIATOR_NAME?.trim() || "",
+    mediatorAddress: e.LEGAL_MEDIATOR_ADDRESS?.trim() || "",
+    mediatorUrl: e.LEGAL_MEDIATOR_URL?.trim() || "",
+    rep: e.LEGAL_REP_NOTICE?.trim() || "",
+  };
+}
+export function missingLegalDetails() {
+  const c = legalConfig();
+  const required: Record<string, boolean> = {
+    name: isCompletedDetail(c.name),
+    form: isCompletedDetail(c.form),
+    registration: isCompletedDetail(c.registration),
+    address: isCompletedDetail(c.address),
+    director: isCompletedDetail(c.director),
+    tax: isCompletedDetail(c.tax),
+    email: isEmail(c.email),
+    phone: isPhone(c.phone),
+    returns: isCompletedDetail(c.returns),
+    returnCosts: isCompletedDetail(c.returnCosts),
+    delivery: isCompletedDetail(c.delivery),
+    mediator: isCompletedDetail(c.mediator),
+    mediatorAddress: isCompletedDetail(c.mediatorAddress),
+    mediatorUrl: isPublicUrl(c.mediatorUrl),
+  };
+  const labels = {
+    name: "Identité du vendeur",
+    form: "Forme juridique",
+    registration: "Immatriculation",
+    address: "Adresse complète",
+    director: "Responsable de publication",
+    tax: "Régime / numéro de TVA",
+    email: "E-mail de contact valide",
+    phone: "Téléphone de contact valide",
+    returns: "Adresse de retour",
+    returnCosts: "Prise en charge des frais de retour",
+    delivery: "Pays, frais et délais de livraison",
+    mediator: "Médiateur",
+    mediatorAddress: "Adresse du médiateur",
+    mediatorUrl: "Site du médiateur",
+  } as const;
+  return Object.entries(labels)
+    .filter(([key]) => !required[key])
+    .map(([, label]) => label);
+}
+/** Explicit launch review is required in addition to completing the seller details. */
+export function salesReady() {
+  if (process.env.WOOKA_DEV_MODE === "true")
+    return (
+      isLocalDevMode() &&
+      missingTestConfig().length === 0 &&
+      Boolean(shippingConfig()?.zones.length)
+    );
+  return (
+    (process.env.VERCEL_ENV !== "production" || productionPaymentReady()) &&
+    Boolean(shippingConfig()?.zones.length) &&
+    missingLegalDetails().length === 0 &&
+    process.env.LEGAL_LAUNCH_APPROVED === "true" &&
+    Boolean(
+      process.env.STRIPE_SECRET_KEY &&
+      process.env.STRIPE_WEBHOOK_SECRET &&
+      process.env.RESEND_API_KEY &&
+      process.env.MAIL_FROM,
+    )
+  );
+}
+export function detail(value: string) {
+  return value || "À renseigner avant l’ouverture des ventes.";
+}

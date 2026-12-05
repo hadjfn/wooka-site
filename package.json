@@ -1,0 +1,74 @@
+{
+  "name": "wooka-shop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --turbopack --hostname localhost",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "lint": "eslint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:studio": "prisma studio",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prisma:deploy": "prisma migrate deploy",
+    "dev:check": "node scripts/dev-doctor.cjs",
+    "dev:stripe": "node scripts/dev-stripe.cjs",
+    "release:check": "tsx scripts/release-preflight.ts",
+    "test:release": "node scripts/smoke-release.cjs",
+    "dev:setup": "node scripts/dev-setup.cjs",
+    "test:smoke": "node scripts/smoke-dev.cjs",
+    "test:integration": "vitest run --config vitest.integration.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@auth/prisma-adapter": "^2.11.3",
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "next": "15.5.29",
+    "next-auth": "^5.0.0-beta.32",
+    "next-intl": "^4.14.2",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "stripe": "^22.6.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.25",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.9.6",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.13",
+    "typescript": "^5",
+    "vitest": "4.1.11"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.28"
+    },
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.2",
+      "effect": "3.22.1"
+    }
+  },
+  "packageManager": "npm@11.20.0",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0"
+  }
+}

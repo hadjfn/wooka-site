@@ -1,0 +1,471 @@
+// Schéma Prisma — Wooka Shop
+// Phase 3 : modèle métier complet (catalogue, panier, commandes, Stripe).
+//
+// Les modèles Account / Session / VerificationToken suivent le schéma
+// standard attendu par @auth/prisma-adapter, afin d'anticiper la Phase 4
+// (configuration NextAuth) sans avoir à migrer le schéma de nouveau.
+// La configuration NextAuth elle-même (providers, callbacks...) N'EST PAS
+// implémentée dans cette phase.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Auth (structure Auth.js — anticipe la Phase 4)
+// ─────────────────────────────────────────────────────────────────────────
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+model User {
+  sessionVersion Int @default(0)
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  /// Hash bcrypt du mot de passe. Nullable : un utilisateur peut n'exister
+  /// que via un provider OAuth (Phase 4) et n'avoir jamais défini de mot de passe.
+  passwordHash  String?
+  name          String?
+  image         String?
+  role          Role      @default(CUSTOMER)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts  Account[]
+  sessions  Session[]
+  carts     Cart[]
+  orders    Order[]
+  addresses Address[]
+
+  @@map("users")
+}
+
+/// Modèle standard requis par @auth/prisma-adapter pour les providers OAuth.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+/// Modèle standard requis par @auth/prisma-adapter (stratégie "database").
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// Modèle standard requis par @auth/prisma-adapter (email verification / magic link).
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Catalogue
+// ─────────────────────────────────────────────────────────────────────────
+
+enum ProductStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+model Product {
+  id String @id @default(cuid())
+
+  /// Slug unique utilisé dans les URLs publiques (/[locale]/produits/[slug]).
+  slug String @unique
+
+  /// Champs i18n "à plat" (FR/EN) : pas de CMS en Phase 3, structure la plus
+  /// simple possible tant qu'il n'y a que 2 locales.
+  nameFr String
+  nameEn String
+
+  descriptionFr String? @db.Text
+  descriptionEn String? @db.Text
+
+  status ProductStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  variants    ProductVariant[]
+  images      ProductImage[]
+  collections ProductCollection[]
+
+  @@index([status])
+  @@map("products")
+}
+
+model ProductVariant {
+  id        String @id @default(cuid())
+  productId String
+
+  size  String
+  color String
+
+  /// Référence interne unique, utilisée aussi comme nom lisible côté Stripe.
+  sku String @unique
+
+  /// Prix TTC en centimes (jamais de float pour éviter les erreurs d'arrondi).
+  priceCents Int
+  currency   String @default("eur")
+
+  /// Stock disponible. Le seuil "stock faible" (<= 5) est une constante
+  /// applicative (voir src/server/services/catalog.ts), pas un champ ici :
+  /// l'alerte visuelle sera implémentée en Phase 4/6.
+  stock Int @default(0)
+
+  /// Identifiants Stripe Product/Price correspondants. Nullable : la
+  /// synchronisation Stripe est déclenchée à la demande (voir
+  /// src/server/services/stripe-sync.ts), pas automatiquement à la création.
+  stripeProductId String?
+  stripePriceId   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@unique([productId, size, color])
+  @@index([productId])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String @id @default(cuid())
+  productId String
+
+  url      String
+  alt      String?
+  position Int     @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model Collection {
+  id   String @id @default(cuid())
+  slug String @unique
+
+  nameFr String
+  nameEn String
+
+  descriptionFr String? @db.Text
+  descriptionEn String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products ProductCollection[]
+
+  @@map("collections")
+}
+
+/// Table de jointure explicite Product <-> Collection (many-to-many).
+model ProductCollection {
+  productId    String
+  collectionId String
+
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+
+  @@id([productId, collectionId])
+  @@index([collectionId])
+  @@map("product_collections")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Panier
+// ─────────────────────────────────────────────────────────────────────────
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+}
+
+model Cart {
+  id String @id @default(cuid())
+
+  /// Token opaque (aléatoire) exposé au client via un cookie httpOnly signé
+  /// (voir src/lib/cart-cookie.ts). Ne jamais utiliser l'id Prisma directement
+  /// comme valeur de cookie pour ne pas faciliter l'énumération.
+  token String @unique
+
+  /// Rattachement optionnel à un compte connecté (Phase 4). Un panier créé
+  /// en mode invité reste utilisable tel quel.
+  userId String?
+
+  status CartStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items CartItem[]
+  orders Order[]
+
+  @@index([userId])
+  @@map("carts")
+}
+
+model CartItem {
+  flockName String @default("")
+  flockNumber String @default("")
+  id        String @id @default(cuid())
+  cartId    String
+  variantId String
+  quantity  Int    @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@unique([cartId, variantId, flockName, flockNumber])
+  @@index([variantId])
+  @@map("cart_items")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Commandes / Stripe
+// ─────────────────────────────────────────────────────────────────────────
+
+enum OrderStatus {
+  /// Checkout Session Stripe créée / complétée mais paiement pas encore
+  /// confirmé (moyens de paiement à notification différée).
+  PENDING
+  /// Paiement confirmé, commande fulfillée (stock décrémenté).
+  PAID
+  /// Paiement échoué (async_payment_failed) ou expiré.
+  FAILED
+  CANCELLED
+  /// Statuts de traitement logistique (Phase 4 — gérés manuellement par
+  /// l'admin depuis le back-office, jamais positionnés par le webhook Stripe).
+  SHIPPED
+  DELIVERED
+  REFUNDED
+}
+
+model Order {
+  id String @id @default(cuid())
+
+  /// Numéro de commande lisible côté client (ex: "WK-2026-000123"),
+  /// distinct de l'id technique cuid().
+  orderNumber String @unique
+
+  /// L'une des deux colonnes userId / guestEmail DOIT être renseignée
+  /// (contrainte CHECK ajoutée en migration + validée en amont côté service,
+  /// voir order-fulfillment.ts). Guest checkout autorisé (décision produit).
+  userId     String?
+  guestEmail String?
+
+  /// Panier d'origine, conservé pour traçabilité (peut être null si le panier
+  /// a été supprimé/expiré indépendamment).
+  cartId String?
+
+  status OrderStatus @default(PENDING)
+
+  totalCents Int
+  currency   String @default("eur")
+
+  /// Identifiant de la Checkout Session Stripe. Clé d'idempotence primaire
+  /// pour le fulfillment (une session = au plus une commande).
+  stripeCheckoutSessionId String  @unique
+  stripePaymentIntentId   String?
+
+  /// Numéro de suivi transporteur — requis fonctionnellement (côté service)
+  /// avant tout passage au statut SHIPPED (voir src/server/services/admin-orders.ts).
+  trackingNumber String?
+
+  /// Positionné à `true` par le fulfillment webhook (order-fulfillment.ts)
+  /// quand le stock d'au moins une variante s'est révélé insuffisant APRÈS
+  /// paiement confirmé (la commande reste PAID, le stock est clampé à 0).
+  /// Permet de filtrer les commandes "à vérifier manuellement" côté admin
+  /// (voir GET /api/admin/orders?needsStockReview=true).
+  needsStockReview Boolean @default(false)
+  /// Set once stock has been processed; later webhooks never regress logistics statuses.
+  fulfilledAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+  cart          Cart?               @relation(fields: [cartId], references: [id], onDelete: SetNull)
+  items         OrderItem[]
+  address       Address?
+  statusHistory OrderStatusHistory[]
+
+  @@index([userId])
+  @@index([guestEmail])
+  @@index([cartId])
+  @@index([needsStockReview])
+  @@map("orders")
+}
+
+/// Trace chaque changement de statut effectué depuis le back-office admin,
+/// pour affichage d'un historique horodaté en détail commande (utile en cas
+/// de litige client — voir docs/ux/07-back-office-admin.md). Volontairement
+/// pas de trace pour les transitions automatiques du webhook Stripe
+/// (PENDING/PAID/FAILED) : uniquement les changements manuels (SHIPPED,
+/// DELIVERED, CANCELLED, REFUNDED...).
+model OrderStatusHistory {
+  id      String      @id @default(cuid())
+  orderId String
+  status  OrderStatus
+
+  /// Numéro de suivi renseigné au moment de ce changement de statut (snapshot).
+  trackingNumber String?
+
+  /// Nullable : l'admin ayant effectué le changement peut avoir été supprimé
+  /// depuis (on ne perd pas l'historique pour autant).
+  changedByAdminId String?
+
+  createdAt DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+model OrderItem {
+  flockName String @default("")
+  flockNumber String @default("")
+  id        String @id @default(cuid())
+  orderId   String
+  variantId String
+  stockReservedQuantity Int @default(0)
+  quantity  Int
+
+  /// Snapshot du prix unitaire au moment de la commande. Ne JAMAIS
+  /// recalculer depuis ProductVariant.priceCents (qui peut changer après coup).
+  unitPriceCents Int
+  currency       String @default("eur")
+
+  createdAt DateTime @default(now())
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@map("order_items")
+}
+
+model Address {
+  id String @id @default(cuid())
+
+  /// Snapshot d'adresse de livraison rattaché à UNE commande (cas guest ou
+  /// customer). userId permet en plus de conserver une adresse par défaut
+  /// réutilisable sur le compte (Phase 4) — l'un des deux DOIT être renseigné.
+  orderId String? @unique
+  userId  String?
+
+  firstName  String
+  lastName   String
+  line1      String
+  line2      String?
+  city       String
+  postalCode String
+  /// Code pays ISO 3166-1 alpha-2 (ex: "FR").
+  country    String
+  phone      String?
+
+  createdAt DateTime @default(now())
+
+  order Order? @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user  User?  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Idempotence webhooks Stripe
+// ─────────────────────────────────────────────────────────────────────────
+
+/// Trace chaque event Stripe déjà traité. Stripe peut renvoyer un même event
+/// plusieurs fois (at-least-once delivery) : id (event.id) en clé primaire ->
+/// une tentative d'insertion en doublon lève une contrainte unique, ce qui
+/// permet de sortir immédiatement (no-op) dans le handler webhook.
+model StripeWebhookEvent {
+  /// Identifiant de l'event Stripe (ex: "evt_1Nx...").
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now())
+
+  @@map("stripe_webhook_events")
+}
+
+/// Immutable legal declaration; no automatic cancellation/refund on an unverified request.
+model CustomerRequest {
+  id String @id @default(cuid())
+  requestKey String @unique
+  kind String
+  name String
+  email String
+  reference String
+  message String @db.Text
+  receiptText String @db.Text
+  receivedAt DateTime @default(now())
+  acknowledgedAt DateTime?
+  closedAt DateTime?
+  @@index([kind, closedAt, receivedAt])
+  @@map("customer_requests")
+}
+
+/// Contract snapshot captured before creating the payment session.
+model CheckoutAgreement {
+  id String @id @default(cuid())
+  stripeSessionId String? @unique
+  /// Only one payable attempt per cart; released after expiration or failed delayed payment.
+  activeCartId String? @unique
+  checkoutKey String? @unique
+  checkoutPayload Json?
+  cartId String
+  version String
+  acceptedAt DateTime @default(now())
+  termsText String @db.Text
+  cartSummary String @db.Text
+  confirmationSentAt DateTime?
+  @@index([cartId])
+  @@map("checkout_agreements")
+}

@@ -23,7 +23,7 @@ export default async function Page() {
         </h2>
         <p className="mt-3">
           L’ouverture nécessite les coordonnées réelles du vendeur, les
-          conditions de livraison et retour, un médiateur désigné, les
+          conditions de livraison et retour (médiateur facultatif), les
           paiements, les e-mails et la validation du dossier juridique.
         </p>
         {missing.length > 0 && (

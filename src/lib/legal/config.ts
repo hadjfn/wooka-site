@@ -87,8 +87,17 @@ export function legalConfig() {
     rep: e.LEGAL_REP_NOTICE?.trim() || "",
   };
 }
+/**
+ * Owner's decision (2026-12-05): the shop opens without a consumer mediator.
+ * Once any mediator detail is entered, all three must be complete and valid.
+ */
+export function hasMediator(c = legalConfig()): boolean {
+  return Boolean(c.mediator || c.mediatorAddress || c.mediatorUrl);
+}
+
 export function missingLegalDetails() {
   const c = legalConfig();
+  const mediatorRequired = hasMediator(c);
   const required: Record<string, boolean> = {
     name: isCompletedDetail(c.name),
     form: isCompletedDetail(c.form),
@@ -101,9 +110,9 @@ export function missingLegalDetails() {
     returns: isCompletedDetail(c.returns),
     returnCosts: isCompletedDetail(c.returnCosts),
     delivery: isCompletedDetail(c.delivery),
-    mediator: isCompletedDetail(c.mediator),
-    mediatorAddress: isCompletedDetail(c.mediatorAddress),
-    mediatorUrl: isPublicUrl(c.mediatorUrl),
+    mediator: !mediatorRequired || isCompletedDetail(c.mediator),
+    mediatorAddress: !mediatorRequired || isCompletedDetail(c.mediatorAddress),
+    mediatorUrl: !mediatorRequired || isPublicUrl(c.mediatorUrl),
   };
   const labels = {
     name: "Identité du vendeur",

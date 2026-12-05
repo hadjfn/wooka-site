@@ -52,6 +52,16 @@ describe("production checkout release gate", () => {
     expect(productionPaymentReady()).toBe(false);
     expect(salesReady()).toBe(false);
   });
+  it("opens sales without a consumer mediator (owner's decision)", () => {
+    vi.stubEnv("LEGAL_MEDIATOR_NAME", "");
+    vi.stubEnv("LEGAL_MEDIATOR_ADDRESS", "");
+    vi.stubEnv("LEGAL_MEDIATOR_URL", "");
+    expect(salesReady()).toBe(true);
+  });
+  it("requires every mediator detail once one is entered", () => {
+    vi.stubEnv("LEGAL_MEDIATOR_ADDRESS", "");
+    expect(salesReady()).toBe(false);
+  });
   it("does not open sales just because the live keys exist", () => {
     vi.stubEnv("LEGAL_LAUNCH_APPROVED", "false");
     expect(salesReady()).toBe(false);

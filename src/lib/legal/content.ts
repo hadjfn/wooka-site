@@ -1,6 +1,6 @@
 import { warrantyParagraphs } from "./warranty";
 import { shippingConfig } from "./shipping";
-import { detail, legalConfig, LEGAL_VERSION } from "./config";
+import { detail, hasMediator, legalConfig, LEGAL_VERSION } from "./config";
 export type LegalSection = {
   title: string;
   paragraphs: string[];
@@ -63,11 +63,18 @@ export function termsSections(): LegalSection[] {
       ],
     },
     {
-      title: "7. Réclamations et médiation",
-      paragraphs: [
-        `Adressez d’abord votre réclamation écrite à ${c.email} ou au siège du vendeur. Après cette démarche, en cas de litige non résolu, vous pouvez saisir gratuitement le médiateur de la consommation compétent : ${detail(c.mediator)}. Adresse : ${detail(c.mediatorAddress)}. Site : ${detail(c.mediatorUrl)}. La saisine intervient dans l’année qui suit votre réclamation écrite, sous réserve des conditions légales de recevabilité.`,
-        "La médiation est facultative pour le consommateur et ne prive pas du droit de saisir une juridiction. Le droit français s’applique, sans priver le consommateur des dispositions impératives protectrices de son pays de résidence lorsqu’elles sont applicables. Les juridictions compétentes sont déterminées par les règles légales ; aucune compétence exclusive au siège du vendeur n’est imposée.",
-      ],
+      title: hasMediator(c)
+        ? "7. Réclamations et médiation"
+        : "7. Réclamations et litiges",
+      paragraphs: hasMediator(c)
+        ? [
+            `Adressez d’abord votre réclamation écrite à ${c.email} ou au siège du vendeur. Après cette démarche, en cas de litige non résolu, vous pouvez saisir gratuitement le médiateur de la consommation compétent : ${detail(c.mediator)}. Adresse : ${detail(c.mediatorAddress)}. Site : ${detail(c.mediatorUrl)}. La saisine intervient dans l’année qui suit votre réclamation écrite, sous réserve des conditions légales de recevabilité.`,
+            "La médiation est facultative pour le consommateur et ne prive pas du droit de saisir une juridiction. Le droit français s’applique, sans priver le consommateur des dispositions impératives protectrices de son pays de résidence lorsqu’elles sont applicables. Les juridictions compétentes sont déterminées par les règles légales ; aucune compétence exclusive au siège du vendeur n’est imposée.",
+          ]
+        : [
+            `Adressez votre réclamation écrite à ${c.email} ou au siège du vendeur ; nous recherchons avec vous une solution amiable.`,
+            "Cette démarche ne prive pas du droit de saisir une juridiction. Le droit français s’applique, sans priver le consommateur des dispositions impératives protectrices de son pays de résidence lorsqu’elles sont applicables. Les juridictions compétentes sont déterminées par les règles légales ; aucune compétence exclusive au siège du vendeur n’est imposée.",
+          ],
     },
     {
       title: "8. Données personnelles et archivage",

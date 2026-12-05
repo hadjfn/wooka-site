@@ -76,6 +76,7 @@ export function SponsorMarquee() {
                   alt=""
                   width={sponsor.width}
                   height={sponsor.height}
+                  sizes="140px"
                   className="sponsor-logo object-contain brightness-0"
                 />
               ))}

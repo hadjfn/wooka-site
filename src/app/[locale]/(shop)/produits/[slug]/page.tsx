@@ -129,7 +129,17 @@ export default async function ProductPage({ params }: PageProps) {
                   title: t("descriptionTitle"),
                   content: product.description ?? "",
                 },
-                { title: t("materialTitle"), content: t("materialText") },
+                {
+                  title: t("materialTitle"),
+                  content: isCollectorJerseySlug(slug) ? (
+                    <>
+                      <p>{t("jerseyMaterialText")}</p>
+                      <p className="mt-2">{t("jerseyCareText")}</p>
+                    </>
+                  ) : (
+                    t("materialText")
+                  ),
+                },
                 {
                   title: t("shippingTitle"),
                   content: (

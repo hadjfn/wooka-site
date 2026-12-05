@@ -2,6 +2,12 @@
 const fs = require("node:fs");
 const { spawnSync } = require("node:child_process");
 const migrationName = "20260930120000_checkout_attempts_and_fulfillment";
+// Public production addresses. The Vercel address stays accepted while the
+// custom domain is being connected, so publication never stops in between.
+const PRODUCTION_SITE_URLS = [
+  "https://wookaesport.fr",
+  "https://wooka-shop.vercel.app",
+];
 
 async function main() {
   if (process.env.VERCEL_ENV !== "production") {
@@ -11,7 +17,7 @@ async function main() {
   if (
     process.env.VERCEL !== "1" ||
     process.env.VERCEL_ENV !== "production" ||
-    process.env.NEXT_PUBLIC_SITE_URL !== "https://wooka-shop.vercel.app" ||
+    !PRODUCTION_SITE_URLS.includes(process.env.NEXT_PUBLIC_SITE_URL ?? "") ||
     process.env.WOOKA_DEV_MODE === "true"
   ) {
     throw new Error(

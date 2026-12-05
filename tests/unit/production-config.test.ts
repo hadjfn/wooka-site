@@ -68,7 +68,8 @@ describe("production checkout release gate", () => {
         maxDays: 7,
       }),
     );
-    vi.stubEnv("LEGAL_SELLER_NAME", "");
+    // The seller identity has public defaults; the return address does not.
+    vi.stubEnv("LEGAL_RETURN_ADDRESS", "");
     expect(salesReady()).toBe(false);
   });
   it.each([

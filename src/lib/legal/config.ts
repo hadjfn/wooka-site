@@ -52,16 +52,30 @@ function isPhone(value: string): boolean {
   return value.replaceAll(/\D/g, "").length >= 8;
 }
 
+/**
+ * Public identity of the seller, as declared by the association (RNA).
+ * Environment variables still override each value. Only public details
+ * belong here: never a private home address.
+ */
+const SELLER = {
+  name: "WOOKA ESPORT",
+  form: "Association loi 1901",
+  registration: "RNA W923011171",
+  address: "11 bis rue des Galons, 92190 Meudon, France",
+  director: "Lucas Souveton, président",
+  tax: "Association non assujettie à la TVA : TVA non applicable",
+};
+
 export function legalConfig() {
   const e = process.env;
   return {
-    name: e.LEGAL_SELLER_NAME?.trim() || "",
-    form: e.LEGAL_SELLER_FORM?.trim() || "",
-    registration: e.LEGAL_REGISTRATION?.trim() || "",
+    name: e.LEGAL_SELLER_NAME?.trim() || SELLER.name,
+    form: e.LEGAL_SELLER_FORM?.trim() || SELLER.form,
+    registration: e.LEGAL_REGISTRATION?.trim() || SELLER.registration,
     capital: e.LEGAL_CAPITAL?.trim() || "",
-    address: e.LEGAL_ADDRESS?.trim() || "",
-    director: e.LEGAL_PUBLICATION_DIRECTOR?.trim() || "",
-    tax: e.LEGAL_TAX_NOTICE?.trim() || "",
+    address: e.LEGAL_ADDRESS?.trim() || SELLER.address,
+    director: e.LEGAL_PUBLICATION_DIRECTOR?.trim() || SELLER.director,
+    tax: e.LEGAL_TAX_NOTICE?.trim() || SELLER.tax,
     email: e.LEGAL_CONTACT_EMAIL?.trim() || "wookaesport@gmail.com",
     phone: e.LEGAL_CONTACT_PHONE?.trim() || "+33 7 82 89 83 20",
     returns: e.LEGAL_RETURN_ADDRESS?.trim() || "",

@@ -64,6 +64,13 @@ const SELLER = {
   address: "11 bis rue des Galons, 92190 Meudon, France",
   director: "Lucas Souveton, président",
   tax: "Association non assujettie à la TVA : TVA non applicable",
+  // Owner's decisions (2026-12-06): carrier, return address, who pays returns.
+  delivery:
+    "Expédition depuis la France par Colissimo (La Poste), avec un numéro de suivi communiqué par e-mail.",
+  returns:
+    "WOOKA ESPORT, 900 route de Vendenesse-sur-Arroux, 71130 Uxeau, France",
+  returnCosts:
+    "pris en charge par Wooka Esport en cas de défaut de fabrication ou d’erreur de notre part (article, taille ou flocage différent de la commande) ; à la charge du client pour un retour par choix (taille ou goût)",
 };
 
 export function legalConfig() {
@@ -78,9 +85,9 @@ export function legalConfig() {
     tax: e.LEGAL_TAX_NOTICE?.trim() || SELLER.tax,
     email: e.LEGAL_CONTACT_EMAIL?.trim() || "wookaesport@gmail.com",
     phone: e.LEGAL_CONTACT_PHONE?.trim() || "+33 7 82 89 83 20",
-    returns: e.LEGAL_RETURN_ADDRESS?.trim() || "",
-    returnCosts: e.LEGAL_RETURN_COSTS?.trim() || "",
-    delivery: e.LEGAL_DELIVERY_POLICY?.trim() || "",
+    returns: e.LEGAL_RETURN_ADDRESS?.trim() || SELLER.returns,
+    returnCosts: e.LEGAL_RETURN_COSTS?.trim() || SELLER.returnCosts,
+    delivery: e.LEGAL_DELIVERY_POLICY?.trim() || SELLER.delivery,
     mediator: e.LEGAL_MEDIATOR_NAME?.trim() || "",
     mediatorAddress: e.LEGAL_MEDIATOR_ADDRESS?.trim() || "",
     mediatorUrl: e.LEGAL_MEDIATOR_URL?.trim() || "",

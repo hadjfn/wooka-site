@@ -93,12 +93,8 @@ h6 {
     animation-duration: 36s;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .animate-marquee,
-  .animate-sponsors {
-    animation: none;
-  }
-}
+/* Owner's decision (2026-12-05): both bands scroll for every visitor, even
+   with reduced motion; each keeps its pause button (WCAG 2.2.2). */
 
 /* Editorial hierarchy shared by the shop and club. */
 .club-title {
@@ -151,11 +147,6 @@ html {
 }
 .home-reveal:focus-within { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sponsor-window { mask-image: none; }
-  .animate-sponsors { width: 100%; }
-  .sponsor-group { width: 100%; flex-wrap: wrap; justify-content: center; gap: 24px; padding: 12px; }
-  .sponsor-group:not(:first-child) { display: none; }
-  .sponsor-logo, .sponsor-logo:last-child { margin-inline: 0; }
   .home-experience *, .home-experience *::before, .home-experience *::after { transition: none !important; }
 }
 
@@ -166,10 +157,3 @@ html {
 /* Keep descenders inside the marquee's clipped window at every font size. */
 .legend-word { font-family: Georgia, "Times New Roman", serif; font-size: clamp(48px, 6vw, 78px); font-weight: 400; font-style: italic; line-height: 1.08; letter-spacing: -.05em; color: #960a13; padding-right: .1em; padding-bottom: .18em; }
 .legend-word-bold { font-family: var(--font-heading), sans-serif; font-weight: 600; font-style: normal; letter-spacing: -.02em; color: #251d1e; }
-@media (prefers-reduced-motion: reduce) {
-  .legend-track { width: 100%; }
-  .legend-window { mask-image: none; }
-  .legend-group { width: 100%; flex-wrap: wrap; justify-content: center; gap: 32px; padding: 0 20px; }
-  .legend-phrase { align-items: center; white-space: normal; text-align: center; }
-  .legend-group:not(:first-child), .legend-control { display: none; }
-}

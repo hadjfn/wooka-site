@@ -62,7 +62,7 @@ export function SponsorMarquee() {
           aria-hidden="true"
           style={{ animationPlayState: isPaused || hovered ? "paused" : "running" }}
           className={[
-            "animate-sponsors flex w-max shrink-0 items-center motion-reduce:animate-none",
+            "animate-sponsors flex w-max shrink-0 items-center",
             isPaused ? "[animation-play-state:paused]" : "",
           ].join(" ")}
         >

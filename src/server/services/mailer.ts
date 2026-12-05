@@ -26,10 +26,25 @@ function fromAddress(): string {
   return process.env.MAIL_FROM ?? "Wooka Esport <onboarding@resend.dev>";
 }
 
+/**
+ * Adresse qui reçoit les réponses des clients. Les e-mails partent d'une
+ * adresse du domaine vérifié (MAIL_FROM), mais une réponse doit arriver dans
+ * la boîte suivie par le club : MAIL_REPLY_TO, sinon le contact légal.
+ */
+function replyToAddress(): string | undefined {
+  const value = (
+    process.env.MAIL_REPLY_TO?.trim() ||
+    process.env.LEGAL_CONTACT_EMAIL?.trim() ||
+    ""
+  ).trim();
+  return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value) ? value : undefined;
+}
+
 async function sendViaResend(
   input: SendEmailInput,
   apiKey: string,
 ): Promise<void> {
+  const replyTo = replyToAddress();
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     signal: AbortSignal.timeout(10000),
@@ -43,6 +58,7 @@ async function sendViaResend(
     body: JSON.stringify({
       from: fromAddress(),
       to: [input.to],
+      ...(replyTo ? { reply_to: replyTo } : {}),
       subject: input.subject,
       html: input.html,
       text: input.text,

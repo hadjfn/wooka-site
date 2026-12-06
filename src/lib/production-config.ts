@@ -1,7 +1,7 @@
 const KNOWN_PREFIXES: [RegExp, string][] = [
   [/^sk_live_/, "clé secrète live (sk_live_)"],
   [/^sk_test_/, "clé de TEST (sk_test_) : passer Stripe en mode live"],
-  [/^rk_live_/, "clé restreinte (rk_live_) : prendre la clé secrète standard"],
+  [/^rk_live_/, "clé restreinte live (rk_live_)"],
   [/^rk_test_/, "clé restreinte de TEST (rk_test_)"],
   [/^pk_(live|test)_/, "clé publique (pk_) : prendre la clé secrète"],
   [/^whsec_/, "secret de webhook (whsec_)"],
@@ -16,7 +16,7 @@ const KNOWN_PREFIXES: [RegExp, string][] = [
 export function paymentConfigProblems(env = process.env): string[] {
   const problems: string[] = [];
   const keys: [string, RegExp, string][] = [
-    ["STRIPE_SECRET_KEY", /^sk_live_[A-Za-z0-9]{16,}$/, "sk_live_"],
+    ["STRIPE_SECRET_KEY", /^[sr]k_live_[A-Za-z0-9]{16,}$/, "sk_live_ ou rk_live_"],
     ["STRIPE_WEBHOOK_SECRET", /^whsec_[A-Za-z0-9]{16,}$/, "whsec_"],
     ["RESEND_API_KEY", /^re_[A-Za-z0-9_\-]{16,}$/, "re_"],
   ];
@@ -54,7 +54,8 @@ export function productionPaymentReady(env = process.env): boolean {
   const from = env.MAIL_FROM?.trim() ?? "";
   // Stray spaces from copy-paste are trimmed where each key is used.
   return (
-    /^sk_live_[A-Za-z0-9]{16,}$/.test(env.STRIPE_SECRET_KEY?.trim() ?? "") &&
+    // Secret (sk_) or restricted (rk_) live key: Checkout, products and prices only.
+    /^[sr]k_live_[A-Za-z0-9]{16,}$/.test(env.STRIPE_SECRET_KEY?.trim() ?? "") &&
     /^whsec_[A-Za-z0-9]{16,}$/.test(env.STRIPE_WEBHOOK_SECRET?.trim() ?? "") &&
     /^re_[A-Za-z0-9_\-]{16,}$/.test(env.RESEND_API_KEY?.trim() ?? "") &&
     /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(

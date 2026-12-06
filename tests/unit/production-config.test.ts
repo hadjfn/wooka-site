@@ -61,6 +61,10 @@ describe("production checkout release gate", () => {
     expect(productionPaymentReady()).toBe(true);
     expect(paymentConfigProblems()).toEqual([]);
   });
+  it("accepts a restricted live Stripe key (rk_live_)", () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", "rk_live_abcdefghijklmnopqrstuv");
+    expect(productionPaymentReady()).toBe(true);
+  });
   it("names the failing key without printing it", () => {
     const secret = "sk_test_abcdefghijklmnopqrstuv";
     vi.stubEnv("STRIPE_SECRET_KEY", secret);

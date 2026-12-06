@@ -85,7 +85,7 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
       return false;
     }
   }
-  const apiKey = process.env.RESEND_API_KEY;
+  const apiKey = process.env.RESEND_API_KEY?.trim();
 
   if (!apiKey) {
     console.info("[mailer] Transport inactif. E-mail non envoyé.");

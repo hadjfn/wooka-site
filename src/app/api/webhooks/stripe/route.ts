@@ -21,7 +21,7 @@ import { handleStripeWebhookEvent } from "@/server/services/order-fulfillment";
  * défaut : `request.text()` retourne bien le corps brut non modifié.
  */
 export async function POST(request: Request): Promise<NextResponse> {
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
   if (!webhookSecret) {
     logger.error("STRIPE_WEBHOOK_SECRET n'est pas configuré : webhook refusé.");
     return NextResponse.json(

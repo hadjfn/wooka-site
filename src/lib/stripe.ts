@@ -15,7 +15,8 @@ import { isLocalDevMode, isStripeTestKey } from "@/lib/dev-mode";
  * typage/tests unitaires (fixtures mockées), mais tout appel réseau réel
  * échouera avec une erreur Stripe explicite côté serveur (jamais côté client).
  */
-const secretKey = process.env.STRIPE_SECRET_KEY ?? "";
+// Trimmed: a key pasted into the host with a stray space or line break still works.
+const secretKey = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
 
 // Le SDK Stripe refuse de s'instancier avec une chaîne vide ("Neither apiKey
 // nor config.authenticator provided"), ce qui casserait `next build` (page

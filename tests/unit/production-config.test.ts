@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { productionPaymentReady } from "@/lib/production-config";
+import {
+  paymentConfigProblems,
+  productionPaymentReady,
+} from "@/lib/production-config";
 import { salesReady } from "@/lib/legal/config";
 
 beforeEach(() => {
@@ -51,6 +54,22 @@ describe("production checkout release gate", () => {
     vi.stubEnv(key, value);
     expect(productionPaymentReady()).toBe(false);
     expect(salesReady()).toBe(false);
+  });
+  it("accepts keys pasted with a stray space or line break", () => {
+    vi.stubEnv("STRIPE_SECRET_KEY", " sk_live_abcdefghijklmnopqrstuv\n");
+    vi.stubEnv("RESEND_API_KEY", "re_abcdefghijklmnopqrstuv ");
+    expect(productionPaymentReady()).toBe(true);
+    expect(paymentConfigProblems()).toEqual([]);
+  });
+  it("names the failing key without printing it", () => {
+    const secret = "sk_test_abcdefghijklmnopqrstuv";
+    vi.stubEnv("STRIPE_SECRET_KEY", secret);
+    vi.stubEnv("STRIPE_WEBHOOK_SECRET", "we_abcdefghijklmnopqrstuv");
+    const problems = paymentConfigProblems();
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toMatch(/^STRIPE_SECRET_KEY : .*TEST/);
+    expect(problems[1]).toMatch(/^STRIPE_WEBHOOK_SECRET : .*we_/);
+    expect(problems.join(" ")).not.toContain("abcdefghij");
   });
   it("opens sales without a consumer mediator (owner's decision)", () => {
     vi.stubEnv("LEGAL_MEDIATOR_NAME", "");

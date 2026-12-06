@@ -2,7 +2,10 @@ import { loadEnvConfig } from "@next/env";
 import { isLoopbackUrl } from "../src/lib/dev-mode";
 import { missingLegalDetails } from "../src/lib/legal/config";
 import { shippingConfig } from "../src/lib/legal/shipping";
-import { productionPaymentReady } from "../src/lib/production-config";
+import {
+  paymentConfigProblems,
+  productionPaymentReady,
+} from "../src/lib/production-config";
 
 loadEnvConfig(process.cwd());
 const env = process.env;
@@ -81,6 +84,9 @@ if (launch) {
 }
 for (const [label, ok] of checks)
   console.log(`${ok ? "OK" : "BLOQUANT"} — ${label}`);
+if (launch && !productionPaymentReady())
+  for (const problem of paymentConfigProblems())
+    console.log(`   → ${problem}`);
 console.log(
   "Contrôle de configuration uniquement : aucune écriture, aucun déploiement et aucune valeur de secret affichée.",
 );

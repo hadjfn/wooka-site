@@ -2,7 +2,8 @@ import { isLocalDevMode, missingTestConfig } from "@/lib/dev-mode";
 import { shippingConfig } from "./shipping";
 import { productionPaymentReady } from "@/lib/production-config";
 /** Public seller details only. Never place payment/API secrets in this configuration. */
-export const LEGAL_VERSION = "2026-09-17";
+// 2026-12-10: personalized (flocked) jerseys are excluded from withdrawal.
+export const LEGAL_VERSION = "2026-12-10";
 
 /** Values that are useful during drafting must never be able to unlock checkout. */
 function isCompletedDetail(value: string): boolean {
@@ -70,7 +71,7 @@ const SELLER = {
   returns:
     "WOOKA ESPORT, 900 route de Vendenesse-sur-Arroux, 71130 Uxeau, France",
   returnCosts:
-    "pris en charge par Wooka Esport en cas de défaut de fabrication ou d’erreur de notre part (article, taille ou flocage différent de la commande) ; à la charge du client pour un retour par choix (taille ou goût)",
+    "pris en charge par Wooka Esport en cas de défaut de fabrication ou d’erreur de notre part (article, taille ou flocage différent de la commande) ; à la charge du client pour un retour par choix (taille ou goût) d’un article non floqué",
 };
 
 export function legalConfig() {

@@ -168,7 +168,7 @@
     "jerseyMaterialText": "100% polyester. Silicone crest badge. Made in Portugal.",
     "jerseyCareText": "Wash inside out at 30 °C maximum. Do not tumble dry.",
     "shippingTitle": "Shipping & returns",
-    "shippingText": "Shipped by Colissimo with tracking; costs and delivery time shown before payment. You have 14 days after receipt to withdraw. Returns are on us for a defect or our mistake, and at your cost for a change of size or taste. See Shipping & returns.",
+    "shippingText": "Shipped by Colissimo with tracking; costs and delivery time shown before payment. You have 14 days after receipt to withdraw. Returns are on us for a defect or our mistake, and at your cost for a change of size or taste. A personalized jersey cannot be returned for a change of mind or size. See Shipping & returns.",
     "recommendedTitle": "You may also like",
     "galleryImageLabel": "View image {index} of {total}",
     "addedAnnouncement": "Product added to cart",
@@ -608,6 +608,10 @@
     "liveHint": "Enter your nickname and number: the back of the jersey updates instantly below.",
     "addError": "Unable to add this item. Please try again.",
     "summaryTitle": "Personalization",
-    "showPreview": "View your jersey preview"
+    "showPreview": "View your jersey preview",
+    "customizeCta": "Personalize my jersey (name and number)",
+    "chosenFlocking": "Your personalization:",
+    "editFlocking": "Edit",
+    "noReturnNotice": "A personalized jersey is made to your name: it cannot be returned or exchanged for a change of mind or size (no right of withdrawal). A defect or a mistake on our side is still covered."
   }
 }

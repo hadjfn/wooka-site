@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { JerseyBack } from "./JerseyBack";
 import { useTranslations } from "next-intl";
 import type { ProductImageDTO } from "@/server/dto/catalog";
@@ -16,10 +15,10 @@ export function JerseyGallery({
 }) {
   const t = useTranslations("Personalization");
   // A product page must first show the jersey itself. Personalisation remains
-  // available through the explicit "Flocage et aperçu" tab, without taking
-  // over the first view or the visitor's reading flow.
-  const [preview, setPreview] = useState(false);
-  const { name, setName, number, setNumber } = useFlocking();
+  // available through the explicit "Flocage et aperçu" tab (also opened by the
+  // "Personnaliser mon flocage" button next to the cart button).
+  const { name, setName, number, setNumber, preview, setPreview } =
+    useFlocking();
   const validName = /^[A-Z0-9 -]*$/.test(name);
   const displayName = validName ? name.trim() : "";
 
@@ -120,9 +119,12 @@ export function JerseyGallery({
             {t("visualDisclaimer")}
           </p>
           <div className="mt-4 flex items-start justify-between gap-4 border-t border-neutral-200 pt-4">
-            <p className="max-w-md text-xs leading-5 text-neutral-600">
-              {t("previewNotice")}
-            </p>
+            <div className="max-w-md text-xs leading-5 text-neutral-600">
+              <p>{t("previewNotice")}</p>
+              <p className="mt-2 font-semibold text-neutral-800">
+                {t("noReturnNotice")}
+              </p>
+            </div>
             <button
               type="button"
               onClick={() => {

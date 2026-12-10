@@ -168,7 +168,7 @@
     "jerseyMaterialText": "100 % polyester. Badge du blason en silicone. Fabriqué au Portugal.",
     "jerseyCareText": "Lavage à l’envers, 30 °C maximum. Pas de sèche-linge.",
     "shippingTitle": "Livraison & retours",
-    "shippingText": "Expédition en Colissimo avec numéro de suivi ; frais et délai affichés avant le paiement. Vous avez 14 jours après réception pour vous rétracter. Retour à nos frais en cas de défaut ou d’erreur de notre part, à vos frais pour un changement de taille ou de goût. Consultez Livraison et retours.",
+    "shippingText": "Expédition en Colissimo avec numéro de suivi ; frais et délai affichés avant le paiement. Vous avez 14 jours après réception pour vous rétracter. Retour à nos frais en cas de défaut ou d’erreur de notre part, à vos frais pour un changement de taille ou de goût. Un maillot floqué n’est pas repris pour un changement d’avis ou de taille. Consultez Livraison et retours.",
     "recommendedTitle": "Vous aimerez aussi",
     "galleryImageLabel": "Voir image {index} sur {total}",
     "addedAnnouncement": "Produit ajouté au panier",
@@ -608,6 +608,10 @@
     "liveHint": "Saisissez votre pseudo et votre numéro : le dos du maillot se met à jour instantanément ci-dessous.",
     "addError": "Impossible d’ajouter cet article. Veuillez réessayer.",
     "summaryTitle": "Flocage",
-    "showPreview": "Voir le rendu du flocage"
+    "showPreview": "Voir le rendu du flocage",
+    "customizeCta": "Personnaliser mon flocage (pseudo et numéro)",
+    "chosenFlocking": "Votre flocage :",
+    "editFlocking": "Modifier",
+    "noReturnNotice": "Un maillot floqué est fabriqué à votre nom : il n’est ni repris ni échangé pour un changement d’avis ou de taille (pas de droit de rétractation). Un défaut ou une erreur de notre part reste pris en charge."
   }
 }

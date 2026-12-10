@@ -18,6 +18,9 @@ export function FlockingSummary({ flockName, flockNumber }: Partial<Flocking>) {
           {t("numberLabel")} : <strong>{flockNumber}</strong>
         </p>
       )}
+      <p className="text-foreground/70 mt-1 text-xs leading-5">
+        {t("noReturnNotice")}
+      </p>
       <details className="mt-2">
         <summary className="cursor-pointer underline underline-offset-4">
           {t("showPreview")}

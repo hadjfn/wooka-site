@@ -1,6 +1,6 @@
 "use client";
 
-import { useFlocking } from "./FlockingContext";
+import { focusFlockingForm, useFlocking } from "./FlockingContext";
 import { flockingSchema } from "@/lib/flocking";
 import { useId, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
@@ -47,6 +47,12 @@ export function ProductVariantForm({ product }: { product: ProductDetailDTO }) {
   const [sizeError, setSizeError] = useState<string | null>(null);
   const [addError, setAddError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string | null>(null);
+  const flockingChosen = Boolean(flocking.name.trim() || flocking.number);
+
+  function openFlockingForm() {
+    flocking.setPreview(true);
+    focusFlockingForm();
+  }
 
   function variantFor(
     color: string | null,
@@ -154,9 +160,39 @@ export function ProductVariantForm({ product }: { product: ProductDetailDTO }) {
 
       {isCollectorJerseySlug(product.slug) && (
         <>
-          <p className="text-primary text-sm font-semibold">
-            {tp("freeFlocking")}
-          </p>
+          <div className="border border-neutral-200 bg-[#faf8f7] p-4">
+            <p className="text-primary text-sm font-semibold">
+              {tp("freeFlocking")}
+            </p>
+            {flockingChosen ? (
+              <p className="mt-2 text-sm">
+                {tp("chosenFlocking")}{" "}
+                <strong>
+                  {[flocking.name.trim(), flocking.number]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </strong>{" "}
+                <button
+                  type="button"
+                  onClick={openFlockingForm}
+                  className="ml-1 underline underline-offset-4 focus-visible:outline-2"
+                >
+                  {tp("editFlocking")}
+                </button>
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={openFlockingForm}
+                className="border-primary text-primary hover:bg-primary mt-3 w-full border px-4 py-3 text-sm font-semibold uppercase transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+              >
+                {tp("customizeCta")}
+              </button>
+            )}
+            <p className="mt-3 text-xs leading-5 text-neutral-600">
+              {tp("noReturnNotice")}
+            </p>
+          </div>
           <p className="-mt-3 flex items-start gap-2 text-sm leading-5 text-neutral-600">
             <span aria-hidden="true" className="mt-px text-xs">
               ⓘ

@@ -97,7 +97,7 @@ export function Header() {
               src={
                 transparent
                   ? "/brand/logo-wooka-blanc.png"
-                  : "/brand/logo-wooka.png"
+                  : "/brand/logo-wooka-rouge.png"
               }
               alt="Wooka Esport"
               width={80}

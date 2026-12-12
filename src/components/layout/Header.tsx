@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { shopifyFont } from "@/lib/shopify-font";
-import reference from "./ReferenceHeader.module.css";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -30,11 +28,6 @@ export function Header() {
   const cartButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const searchButtonRef = useRef<HTMLButtonElement>(null);
-  const isReferencePage =
-    pathname === "/contact" || pathname === "/nos-partenaires";
-  const navItems = isReferencePage
-    ? [NAV_ITEMS[0], NAV_ITEMS[2], NAV_ITEMS[1], NAV_ITEMS[3], NAV_ITEMS[4]]
-    : NAV_ITEMS;
   const isHome = pathname === "/";
   const transparent = isHome && !isScrolled && !isSearchOpen;
 
@@ -85,7 +78,7 @@ export function Header() {
         {t("skipToContent")}
       </a>
       <header
-        className={`${isReferencePage ? `${shopifyFont.className} ${reference.header}` : ""} sticky top-0 z-50 w-full transition-colors duration-300 ${isHome ? "-mb-20 min-[750px]:-mb-[100px]" : ""} ${transparent ? "bg-gradient-to-b from-black/45 to-transparent text-white" : "bg-white text-black shadow-[0_1px_0_#e6e6e6]"}`}
+        className={`sticky top-0 z-50 w-full transition-colors duration-300 ${isHome ? "-mb-20 min-[750px]:-mb-[100px]" : ""} ${transparent ? "bg-gradient-to-b from-black/45 to-transparent text-white" : "bg-white text-black shadow-[0_1px_0_#e6e6e6]"}`}
       >
         <div className="grid h-20 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 min-[750px]:h-[100px] min-[750px]:px-[4%]">
           <Link
@@ -110,7 +103,7 @@ export function Header() {
             aria-label={t("mainNavigation")}
             className="hidden items-center gap-4 lg:flex xl:gap-8"
           >
-            {navItems.map((item) => (
+            {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -119,11 +112,7 @@ export function Header() {
                 aria-current={pathname === item.href ? "page" : undefined}
                 className={`font-heading text-[20px] font-semibold tracking-[0.04em] uppercase underline-offset-8 hover:underline ${pathname === item.href ? "underline" : ""}`}
               >
-                {isReferencePage && item.key === "partners"
-                  ? locale === "fr"
-                    ? "Nos partenaires"
-                    : "Our partners"
-                  : t(item.key)}
+                {t(item.key)}
               </Link>
             ))}
           </nav>
@@ -134,7 +123,6 @@ export function Header() {
               aria-label={t("switchLanguage")}
               className="shrink-0 px-2 py-3 text-sm font-semibold whitespace-nowrap uppercase"
             >
-              {isReferencePage && "EUR / "}
               {locale} <span aria-hidden="true">⌄</span>
             </Link>
             <button
@@ -177,7 +165,7 @@ export function Header() {
               aria-label={cartLabel}
               className={`${iconClass} relative`}
             >
-              {isReferencePage ? <BagIcon /> : <CartIcon />}
+              <CartIcon />
               {itemCount > 0 && (
                 <span
                   aria-hidden="true"
@@ -240,7 +228,7 @@ export function Header() {
       <MobileMenu
         isOpen={isMenuOpen}
         onClose={() => setIsMenuOpen(false)}
-        navItems={navItems}
+        navItems={NAV_ITEMS}
         triggerRef={menuButtonRef}
       />
     </>
@@ -301,26 +289,6 @@ function MenuIcon() {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function BagIcon() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M5 8h14v12H5zM9 8V5a3 3 0 016 0v3"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );

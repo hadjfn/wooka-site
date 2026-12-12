@@ -70,7 +70,7 @@ async function main() {
     assert(response.headers.get("content-type")?.startsWith("image/"));
   }
   for (const path of [
-    "/opengraph-image",
+    "/opengraph-image.jpg",
     "/_next/image?url=%2Fbrand%2Flogo-wooka-carre.png&w=256&q=75",
   ]) {
     const response = await request(path);

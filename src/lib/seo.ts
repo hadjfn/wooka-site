@@ -21,15 +21,15 @@ export const TITLE_TEMPLATE = `%s — ${SITE_NAME}`;
 const OG_LOCALE_MAP: Record<string, string> = { fr: "fr_FR", en: "en_US" };
 
 /**
- * Image OG par défaut, générée dynamiquement par la convention Next.js
- * `src/app/opengraph-image.tsx` (utilisée pour toute page qui ne fournit
- * pas son propre visuel produit).
+ * Image OG par défaut (couverture du maillot), servie par la convention
+ * Next.js `src/app/opengraph-image.jpg` et utilisée pour toute page qui ne
+ * fournit pas son propre visuel. Le bas gauche reste libre : X y pose le titre.
  */
 export const DEFAULT_OG_IMAGE = {
-  url: `${SITE_URL}/opengraph-image`,
+  url: `${SITE_URL}/opengraph-image.jpg`,
   width: 1200,
   height: 630,
-  alt: SITE_NAME,
+  alt: `Maillot collector ${SITE_NAME} 2027`,
 };
 
 /**

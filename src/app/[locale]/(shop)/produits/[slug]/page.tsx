@@ -10,7 +10,11 @@ import { MediaGallery } from "@/components/product/MediaGallery";
 import { ProductVariantForm } from "@/components/product/ProductVariantForm";
 import { AccordionInfo } from "@/components/product/AccordionInfo";
 import { RecommendedProducts } from "@/components/product/RecommendedProducts";
-import { buildPageMetadata, summarizeDescription } from "@/lib/seo";
+import {
+  buildPageMetadata,
+  DEFAULT_OG_IMAGE,
+  summarizeDescription,
+} from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   buildBreadcrumbJsonLd,
@@ -43,12 +47,16 @@ export async function generateMetadata({
     pathname: `/produits/${slug}`,
     locale,
     type: "website",
-    images: product.images.map((image) => ({
-      url: image.url,
-      alt: image.alt ?? product.name,
-      width: 1200,
-      height: 1200,
-    })),
+    images: [
+      // Les réseaux recadrent les photos carrées : le maillot a sa couverture.
+      ...(isCollectorJerseySlug(slug) ? [DEFAULT_OG_IMAGE] : []),
+      ...product.images.map((image) => ({
+        url: image.url,
+        alt: image.alt ?? product.name,
+        width: 1200,
+        height: 1200,
+      })),
+    ],
   });
 }
 

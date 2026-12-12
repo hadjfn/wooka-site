@@ -4,6 +4,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { logger } from "@/lib/logger";
 import { handleStripeWebhookEvent } from "@/server/services/order-fulfillment";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 /**
  * Webhook Stripe — `POST /api/webhooks/stripe`.
@@ -69,6 +70,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   try {
     await handleStripeWebhookEvent(event);
+    refreshCatalogCache();
   } catch (error) {
     // On logge l'erreur en détail côté serveur uniquement (jamais exposée au
     // client) et on renvoie un 500 : Stripe considérera l'event comme non

@@ -61,6 +61,7 @@ export function MobileMenu({
             <Link
               key={item.href}
               href={item.href}
+              prefetch={item.key === "shop" ? true : undefined}
               onClick={onClose}
               aria-current={pathname === item.href ? "page" : undefined}
               className="font-heading border-border border-b py-3 text-base font-semibold uppercase"

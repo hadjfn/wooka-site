@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { adjustVariantStock } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const adjustStockSchema = z.object({
   stock: z.number().int().min(0).max(2147483647),
@@ -53,6 +54,7 @@ export async function PATCH(
     }
 
     const variant = await adjustVariantStock(id, parsed.data);
+    refreshCatalogCache();
     return NextResponse.json(variant, { status: 200 });
   } catch (error) {
     return toErrorResponse(error);

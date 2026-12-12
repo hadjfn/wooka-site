@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { updateVariant } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const updateVariantSchema = z.object({
   size: z.string().trim().min(1).max(20).optional(),
@@ -47,6 +48,7 @@ export async function PATCH(
     }
 
     const variant = await updateVariant(id, parsed.data);
+    refreshCatalogCache();
     return NextResponse.json(variant, { status: 200 });
   } catch (error) {
     return toErrorResponse(error);

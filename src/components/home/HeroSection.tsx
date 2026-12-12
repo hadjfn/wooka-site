@@ -76,14 +76,13 @@ export function HeroSection({ productHref }: { productHref: string }) {
       </video>
 
       {/* Overlay identique au thème : rgba(0, 0, 0, 0.25) */}
-      <div
-        aria-hidden="true"
-        className="hero-shade absolute inset-0"
-      />
+      <div aria-hidden="true" className="hero-shade absolute inset-0" />
 
       <div className="absolute inset-0 z-10 flex items-end px-[6%] pb-28 md:items-center md:pb-0">
         <div className="hero-copy mt-20 max-w-3xl text-left text-white">
-          <p className="mb-5 text-[10px] font-semibold tracking-[0.3em] uppercase md:text-xs">Wooka Esport × Kappa / 2027</p>
+          <p className="mb-5 text-[10px] font-semibold tracking-[0.3em] uppercase md:text-xs">
+            Wooka Esport × Kappa / 2027
+          </p>
           <h1 className="font-heading mb-[30px] tracking-[-1px] uppercase">
             <span className="block text-[clamp(22px,3vw,36px)] leading-[1.05] font-bold">
               {t("heroTitlePart1")}
@@ -92,16 +91,18 @@ export function HeroSection({ productHref }: { productHref: string }) {
               {t("heroTitlePart2")}
             </span>
           </h1>
-          <Link
-            href={productHref}
-            className="home-button hero-button"
-          >
+          <Link prefetch href={productHref} className="home-button hero-button">
             {t("discoverJersey")} <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </div>
 
-      <a href="#collector" className="absolute bottom-7 left-[6%] z-20 flex items-center gap-4 text-[10px] tracking-[0.2em] text-white/80 uppercase">{t("exploreCollection")} <span aria-hidden="true">↓</span></a>
+      <a
+        href="#collector"
+        className="absolute bottom-7 left-[6%] z-20 flex items-center gap-4 text-[10px] tracking-[0.2em] text-white/80 uppercase"
+      >
+        {t("exploreCollection")} <span aria-hidden="true">↓</span>
+      </a>
       <button
         type="button"
         onClick={togglePlayback}

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { deleteCollection, updateCollection } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const updateCollectionSchema = z.object({
   slug: z.string().trim().min(1).max(100).optional(),
@@ -40,6 +41,7 @@ export async function PATCH(
     }
 
     const collection = await updateCollection(id, parsed.data);
+    refreshCatalogCache();
     return NextResponse.json(collection, { status: 200 });
   } catch (error) {
     return toErrorResponse(error);
@@ -63,6 +65,7 @@ export async function DELETE(
   try {
     await requireAdmin();
     await deleteCollection(id);
+    refreshCatalogCache();
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     return toErrorResponse(error);

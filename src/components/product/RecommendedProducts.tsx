@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { listProducts } from "@/server/services/catalog";
+import { listCachedProducts } from "@/server/services/catalog-cache";
 import type { Locale } from "@/server/services/catalog";
 import { ProductCard } from "@/components/product/ProductCard";
 
@@ -22,7 +22,7 @@ export async function RecommendedProducts({
 
   if (!collectionSlug) return null;
 
-  const result = await listProducts(locale, { collectionSlug, pageSize: 5 });
+  const result = await listCachedProducts(locale, { collectionSlug, pageSize: 5 });
   const recommended = result.items.filter((item) => item.slug !== excludeSlug).slice(0, 4);
 
   if (recommended.length === 0) return null;

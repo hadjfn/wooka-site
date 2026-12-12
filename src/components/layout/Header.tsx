@@ -114,6 +114,8 @@ export function Header() {
               <Link
                 key={item.href}
                 href={item.href}
+                // Prepare the jersey page before the click: it opens at once.
+                prefetch={item.key === "shop" ? true : undefined}
                 aria-current={pathname === item.href ? "page" : undefined}
                 className={`font-heading text-[20px] font-semibold tracking-[0.04em] uppercase underline-offset-8 hover:underline ${pathname === item.href ? "underline" : ""}`}
               >

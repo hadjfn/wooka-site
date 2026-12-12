@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { createVariant } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const createVariantSchema = z.object({
   size: z.string().trim().min(1).max(20),
@@ -42,6 +43,7 @@ export async function POST(
     }
 
     const variant = await createVariant({ productId: id, ...parsed.data });
+    refreshCatalogCache();
     return NextResponse.json(variant, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

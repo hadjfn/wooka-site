@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { createCollection, listCollectionsAdmin } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const collectionSchema = z.object({
   slug: z.string().trim().min(1).max(100),
@@ -51,6 +52,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const collection = await createCollection(parsed.data);
+    refreshCatalogCache();
     return NextResponse.json(collection, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

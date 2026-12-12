@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/server/http/guards";
 import { createProduct, listProductsAdmin } from "@/server/services/admin-catalog";
 import { toErrorResponse } from "@/server/http/error-response";
+import { refreshCatalogCache } from "@/server/services/catalog-cache";
 
 const createProductSchema = z.object({
   slug: z.string().trim().min(1).max(160),
@@ -73,6 +74,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const product = await createProduct(parsed.data);
+    refreshCatalogCache();
     return NextResponse.json(product, { status: 201 });
   } catch (error) {
     return toErrorResponse(error);

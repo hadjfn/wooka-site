@@ -2,7 +2,7 @@ import { FlockingProvider } from "@/components/product/FlockingContext";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { getProductBySlug } from "@/server/services/catalog";
+import { getCachedProductBySlug } from "@/server/services/catalog-cache";
 import type { Locale } from "@/server/services/catalog";
 import { Link } from "@/i18n/navigation";
 import { JerseyGallery } from "@/components/product/JerseyGallery";
@@ -37,7 +37,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   const resolvedLocale: Locale = locale === "en" ? "en" : "fr";
 
-  const product = await getProductBySlug(resolvedLocale, slug);
+  const product = await getCachedProductBySlug(resolvedLocale, slug);
   if (!product) return { title: "Wooka Esport" };
   return buildPageMetadata({
     title: product.name,
@@ -63,7 +63,7 @@ export async function generateMetadata({
 export default async function ProductPage({ params }: PageProps) {
   const { locale, slug } = await params;
   const resolvedLocale: Locale = locale === "en" ? "en" : "fr";
-  const product = await getProductBySlug(resolvedLocale, slug);
+  const product = await getCachedProductBySlug(resolvedLocale, slug);
   const t = await getTranslations({ locale, namespace: "Product" });
 
   // During the data transition, the new URL routes to the legacy product.

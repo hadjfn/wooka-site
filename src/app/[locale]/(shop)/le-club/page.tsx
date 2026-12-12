@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { buildPageMetadata } from "@/lib/seo";
+import { COLLECTOR_JERSEY_SLUG } from "@/lib/collector-jersey";
 export async function generateMetadata({
   params,
 }: {
@@ -148,7 +149,7 @@ export default async function ClubPage({
       </section>
       <div className="pb-20 text-center">
         <Link
-          href="/boutique"
+          href={`/produits/${COLLECTOR_JERSEY_SLUG}`}
           className="font-heading border-primary text-primary hover:bg-primary inline-block border px-8 py-4 text-lg font-semibold uppercase hover:text-white"
         >
           {t("shopCta")}

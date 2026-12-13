@@ -39,6 +39,8 @@ beforeEach(() => {
     totalCents: 10500,
     currency: "eur",
     guestEmail: "test@example.com",
+    address: null,
+    items: [],
   });
   mocks.send.mockResolvedValue(true);
 });

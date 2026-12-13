@@ -1,35 +1,93 @@
 import { flockingText } from "@/lib/flocking";
+import { legalConfig } from "@/lib/legal/config";
 import { sendEmail } from "@/server/services/mailer";
 import type { AdminOrderDetailDTO } from "@/server/dto/order";
+import { escapeHtml } from "@/lib/legal/request";
+import {
+  emailButton,
+  emailHeading,
+  emailItems,
+  emailLayout,
+  emailSection,
+  emailSiteUrl,
+  emailSteps,
+  formatEmailPrice,
+} from "./email-layout";
 
-const BRAND_RED = "#960A13";
-
-function siteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** Colissimo is the shop's carrier (owner's decision, 2026-12-06). */
+function carrierTrackingUrl(trackingNumber: string): string {
+  return `https://www.laposte.fr/outils/suivre-vos-envois?code=${encodeURIComponent(trackingNumber)}`;
 }
 
-function formatPrice(cents: number, currency: string): string {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: currency.toUpperCase(),
-  }).format(cents / 100);
+export function buildShippedEmail(order: AdminOrderDetailDTO): {
+  subject: string;
+  html: string;
+  text: string;
+} {
+  const tracking = order.trackingNumber?.trim() ?? "";
+  const total = formatEmailPrice(order.totalCents, order.currency);
+  const orderUrl = `${emailSiteUrl()}/checkout/success?session_id=${encodeURIComponent(order.stripeCheckoutSessionId)}`;
+
+  const text = [
+    `Votre commande ${order.orderNumber} est en route.`,
+    "",
+    `Numéro de suivi Colissimo : ${tracking || "—"}`,
+    ...(tracking ? [`Suivre le colis : ${carrierTrackingUrl(tracking)}`] : []),
+    "",
+    "Articles expédiés :",
+    ...order.items.map(
+      (item) =>
+        `- ${item.productName} (${item.size} / ${item.color}) × ${item.quantity}${flockingText(item) ? ` — ${flockingText(item)}` : ""}`,
+    ),
+    "",
+    `Total : ${total}`,
+    "",
+    `Voir votre commande : ${orderUrl}`,
+    "",
+    "Merci de votre confiance,",
+    "L'équipe Wooka Esport",
+  ].join("\n");
+
+  const html = emailLayout({
+    title: "Votre commande est en route !",
+    preheader: tracking
+      ? `Numéro de suivi Colissimo : ${tracking}`
+      : "Votre colis vient de partir.",
+    intro: "Votre colis vient de partir. Il arrive par Colissimo (La Poste).",
+    orderNumber: order.orderNumber,
+    contactEmail: legalConfig().email,
+    sections: [
+      emailSection(
+        emailSteps(
+          ["Commande confirmée", "Préparation et flocage", "Expédition"],
+          3,
+        ),
+      ),
+      ...(tracking
+        ? [
+            emailSection(
+              `<div style="padding:20px;border:1px solid #eadfdf;background:#fbf8f8;text-align:center;font-family:Arial,Helvetica,sans-serif;"><div style="font-size:13px;color:#777777;">Numéro de suivi</div><div style="margin:4px 0 18px;font-size:22px;font-weight:bold;letter-spacing:1px;color:#111111;">${escapeHtml(tracking)}</div>${emailButton("Suivre mon colis", carrierTrackingUrl(tracking))}</div>`,
+            ),
+          ]
+        : []),
+      emailSection(
+        emailHeading("Dans votre colis") +
+          emailItems(
+            order.items.map((item) => ({ ...item, name: item.productName })),
+          ) +
+          `<p style="margin:14px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#555555;">Total payé : <strong style="color:#111111;">${escapeHtml(total)}</strong> · <a href="${escapeHtml(orderUrl)}" style="color:#960a13;">Voir ma commande</a></p>`,
+      ),
+    ],
+  });
+
+  return {
+    subject: `Votre commande ${order.orderNumber} est en route`,
+    html,
+    text,
+  };
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-/**
- * E-mail « votre commande est en route », envoyé au passage au statut SHIPPED.
- *
- * Le transporteur n'étant pas encore arrêté, aucun lien de suivi n'est
- * construit : seul le numéro est communiqué, ainsi que le lien vers l'espace
- * client. Ajouter le lien transporteur ici le jour où le choix est fait.
- */
+/** E-mail « votre commande est en route », envoyé au passage au statut SHIPPED. */
 export async function sendOrderShippedEmail(
   order: AdminOrderDetailDTO,
 ): Promise<boolean> {
@@ -40,68 +98,9 @@ export async function sendOrderShippedEmail(
     );
     return false;
   }
-
-  const tracking = order.trackingNumber ?? "—";
-  const total = formatPrice(order.totalCents, order.currency);
-  const accountUrl = `${siteUrl()}/checkout/success?session_id=${encodeURIComponent(order.stripeCheckoutSessionId)}`;
-
-  const itemLines = order.items
-    .map(
-      (item) =>
-        `- ${item.productName} (${item.size} / ${item.color}) × ${item.quantity}${flockingText(item) ? ` — ${flockingText(item)}` : ""}`,
-    )
-    .join("\n");
-
-  const text = [
-    `Votre commande ${order.orderNumber} est en route.`,
-    "",
-    `Numéro de suivi : ${tracking}`,
-    "",
-    "Articles expédiés :",
-    itemLines,
-    "",
-    `Total : ${total}`,
-    "",
-    `Suivre votre commande : ${accountUrl}`,
-    "",
-    "Merci de votre confiance,",
-    "L'équipe Wooka Esport",
-  ].join("\n");
-
-  const itemRows = order.items
-    .map(
-      (item) =>
-        `<tr><td style="padding:6px 0;">${escapeHtml(item.productName)} <span style="color:#666;">(${escapeHtml(item.size)} / ${escapeHtml(item.color)})</span>${flockingText(item) ? `<br/>${escapeHtml(flockingText(item))}` : ""}</td><td style="padding:6px 0;text-align:right;">× ${item.quantity}</td></tr>`,
-    )
-    .join("");
-
-  const html = `<!doctype html>
-<html lang="fr"><body style="margin:0;padding:24px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;color:#111;">
-  <table role="presentation" style="max-width:560px;margin:0 auto;background:#fff;padding:32px;">
-    <tr><td>
-      <h1 style="margin:0 0 8px;font-size:22px;text-transform:uppercase;">Votre commande est en route</h1>
-      <p style="margin:0 0 24px;color:#555;">Commande ${escapeHtml(order.orderNumber)}</p>
-
-      <p style="margin:0 0 4px;font-size:13px;text-transform:uppercase;color:#666;">Numéro de suivi</p>
-      <p style="margin:0 0 24px;font-family:monospace;font-size:18px;font-weight:bold;">${escapeHtml(tracking)}</p>
-
-      <table role="presentation" style="width:100%;border-top:1px solid #e5e5e5;border-bottom:1px solid #e5e5e5;margin-bottom:16px;">
-        ${itemRows}
-      </table>
-      <p style="margin:0 0 24px;text-align:right;font-weight:bold;">Total : ${escapeHtml(total)}</p>
-
-      <a href="${accountUrl}" style="display:inline-block;background:${BRAND_RED};color:#fff;padding:14px 28px;text-decoration:none;font-weight:bold;text-transform:uppercase;font-size:14px;">Suivre ma commande</a>
-
-      <p style="margin:32px 0 0;color:#777;font-size:13px;">Merci de votre confiance,<br>L'équipe Wooka Esport</p>
-    </td></tr>
-  </table>
-</body></html>`;
-
   return sendEmail({
-    idempotencyKey: `shipped-${order.id}-${tracking}`,
+    idempotencyKey: `shipped-${order.id}-${order.trackingNumber ?? "—"}`,
     to: recipient,
-    subject: `Votre commande ${order.orderNumber} est en route`,
-    html,
-    text,
+    ...buildShippedEmail(order),
   });
 }

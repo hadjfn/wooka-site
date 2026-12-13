@@ -13,10 +13,9 @@
 .title {
   margin: 0 0 30px;
   color: #000;
-  font-family: inherit;
-  font-size: clamp(30px, 5vw, 55px);
-  font-weight: 900;
-  line-height: 1.2;
+  font-size: clamp(38px, 6vw, 60px);
+  font-weight: 700;
+  line-height: 1.05;
   text-align: center;
   text-transform: uppercase;
   letter-spacing: 0;
@@ -90,7 +89,7 @@
   display: block;
   margin-bottom: 10px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 21px;
   text-transform: uppercase;
 }
@@ -130,11 +129,11 @@
   border-radius: 0;
   background: #000;
   color: #fff;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 900;
-  line-height: 17px;
-  letter-spacing: 1px;
+  font-family: var(--font-heading), sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
   transition: background-color 180ms ease;

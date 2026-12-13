@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/ContactForm";
 import styles from "@/components/forms/ContactForm.module.css";
 import { buildPageMetadata } from "@/lib/seo";
-import { shopifyFont } from "@/lib/shopify-font";
 
 export async function generateMetadata({
   params,
@@ -29,7 +28,7 @@ export default async function ContactPage({
   const { locale } = await params;
   return (
     <section
-      className={`${shopifyFont.className} ${styles.page}`}
+      className={styles.page}
       aria-labelledby="contact-title"
     >
       <div className={styles.container}>

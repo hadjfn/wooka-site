@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { buildPageMetadata } from "@/lib/seo";
-import { shopifyFont } from "@/lib/shopify-font";
 import styles from "./partners.module.css";
 
 export async function generateMetadata({
@@ -27,8 +26,8 @@ const PARTNERS = [
   {
     name: "Kappa France",
     image: "/media/sponsor-kappa.png",
-    width: 274,
-    height: 196,
+    width: 285,
+    height: 197,
     url: "https://www.kappa.fr/",
     fr: "Référence incontournable du sport de haut niveau depuis plus de 60 ans, Kappa France accompagne les plus grands clubs et athlètes avec style et innovation. En tant que fournisseur officiel, la marque met son savoir-faire technique et son design iconique au service de notre performance.",
     en: "A leading name in high-level sport for over 60 years, Kappa France supports major clubs and athletes with style and innovation. As our official supplier, the brand brings its technical expertise and iconic design to our performance.",
@@ -45,8 +44,8 @@ const PARTNERS = [
   {
     name: "GXS Racing",
     image: "/media/sponsor-gxs.png",
-    width: 400,
-    height: 187,
+    width: 409,
+    height: 186,
     url: "https://gxs-racing.com/fr/",
     fr: "Acteur majeur dans l’univers de la course, GXS Racing incarne la passion du pilotage et l’exigence mécanique. En nous apportant son expertise technique et son soutien logistique, GXS Racing devient un pilier essentiel de notre structure pour la recherche de l’excellence.",
     en: "A major player in racing, GXS Racing embodies a passion for driving and mechanical precision. Through technical expertise and logistical support, GXS Racing is a key partner in our pursuit of excellence.",
@@ -61,7 +60,7 @@ export default async function PartnersPage({
   const { locale } = await params;
   const en = locale === "en";
   return (
-    <div className={`${shopifyFont.className} ${styles.page}`}>
+    <div className={styles.page}>
       <section aria-labelledby="partners-title" className={styles.partners}>
         <div className={styles.intro}>
           <h1 id="partners-title" className={styles.title}>
@@ -84,7 +83,7 @@ export default async function PartnersPage({
           </p>
         </div>
         <div className={styles.cards}>
-          {PARTNERS.map((partner) => (
+          {PARTNERS.map((partner, index) => (
             <article className={styles.card} key={partner.name}>
               <div className={styles.logoBox}>
                 <Image
@@ -93,6 +92,9 @@ export default async function PartnersPage({
                   width={partner.width}
                   height={partner.height}
                   sizes="(max-width: 600px) 240px, 250px"
+                  // Small files near the top: never wait for the scroll.
+                  priority={index === 0}
+                  loading={index === 0 ? undefined : "eager"}
                   className={styles.logo}
                 />
               </div>
